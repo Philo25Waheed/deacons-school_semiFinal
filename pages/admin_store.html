@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة معرض الطايو - الأدمن</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+        
+        .tab-btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            background: none;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+        }
+        
+        .tab-btn:hover {
+            background: var(--bg-hover);
+        }
+        
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .product-row {
+            display: grid;
+            grid-template-columns: 80px 2fr 1fr 1fr 1fr 100px;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .product-row:hover {
+            background: var(--bg-hover);
+        }
+        
+        .product-row.header {
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        
+        .status-pending {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .status-approved {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .status-rejected {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .action-btn {
+            padding: 0.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- ... نفس الـ sidebar بتاع admin.html ... -->
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="admin_store.html" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>إدارة معرض الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="admin_orders.html" class="nav-link">
+                                <span class="nav-icon">📦</span>
+                                <span>إدارة الطلبات</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>إدارة معرض الطايو</h1>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Stats -->
+                <div class="admin-stats" id="adminStats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalProducts">0</div>
+                        <div class="text-muted">إجمالي المنتجات</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalOrders">0</div>
+                        <div class="text-muted">طلبات معلقة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalPoints">0</div>
+                        <div class="text-muted">نقاط مباعة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCash">0</div>
+                        <div class="text-muted">مبيعات نقدية</div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('products')">🛍️ المنتجات</button>
+                    <button class="tab-btn" onclick="switchTab('orders')">📦 الطلبات</button>
+                    <button class="tab-btn" onclick="switchTab('addProduct')">➕ إضافة منتج</button>
+                </div>
+
+                <!-- Products Tab -->
+                <div id="productsTab" class="tab-content active">
+                    <div class="card">
+                        <div class="product-row header">
+                            <div>الصورة</div>
+                            <div>المنتج</div>
+                            <div>السعر (نقاط)</div>
+                            <div>السعر (كاش)</div>
+                            <div>المخزون</div>
+                            <div>إجراءات</div>
+                        </div>
+                        <div id="productsList"></div>
+                    </div>
+                </div>
+
+                <!-- Orders Tab -->
+                <div id="ordersTab" class="tab-content">
+                    <div class="card">
+                        <div class="product-row header">
+                            <div>رقم الطلب</div>
+                            <div>الشماس</div>
+                            <div>المنتج</div>
+                            <div>طريقة الدفع</div>
+                            <div>المبلغ</div>
+                            <div>الحالة</div>
+                            <div>إجراءات</div>
+                        </div>
+                        <div id="ordersList"></div>
+                    </div>
+                </div>
+
+                <!-- Add Product Tab -->
+                <div id="addProductTab" class="tab-content">
+                    <div class="card" style="max-width:600px; margin:0 auto">
+                        <h3 style="margin-bottom:2rem">إضافة منتج جديد</h3>
+                        
+                        <form id="addProductForm">
+                            <div class="form-group">
+                                <label>اسم المنتج</label>
+                                <input type="text" id="productName" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>وصف المنتج</label>
+                                <textarea id="productDesc" class="form-control" rows="3"></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>السعر (نقاط الطايو)</label>
+                                    <input type="number" id="productPrice" class="form-control" required min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label>السعر النقدي (اختياري)</label>
+                                    <input type="number" id="productCash" class="form-control" min="0" step="0.01">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>المخزون</label>
+                                    <input type="number" id="productStock" class="form-control" required min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>التصنيف</label>
+                                    <select id="productCategory" class="form-control">
+                                        <option value="كتب">كتب</option>
+                                        <option value="هدايا">هدايا</option>
+                                        <option value="أدوات">أدوات</option>
+                                        <option value="ملابس">ملابس</option>
+                                        <option value="أخرى">أخرى</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>رابط الصورة (اختياري)</label>
+                                <input type="url" id="productImage" class="form-control" placeholder="https://...">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1.5rem">
+                                ➕ إضافة المنتج
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.getElementById(`${tab}Tab`).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'products') loadProducts();
+            if (tab === 'orders') loadOrders();
+        }
+
+        // تحميل المنتجات
+        async function loadProducts() {
+            const res = await apiFetch('admin/store/products.php');
+            if (!res?.data) return;
+
+            const list = document.getElementById('productsList');
+            list.innerHTML = res.data.map(p => `
+                <div class="product-row">
+                    <div style="font-size:2rem">${p.image_url ? '🖼️' : '🎁'}</div>
+                    <div><strong>${p.name}</strong></div>
+                    <div style="color:var(--secondary-color); font-weight:700">${p.price}</div>
+                    <div style="color:var(--success-color)">${p.cash_price ? p.cash_price + ' جنيه' : '-'}</div>
+                    <div class="${p.stock <= 3 ? 'low-stock' : ''}">${p.stock}</div>
+                    <div>
+                        <button class="action-btn" onclick="editProduct(${p.id})" title="تعديل">✏️</button>
+                        <button class="action-btn" onclick="toggleProduct(${p.id})" title="${p.is_active ? 'إخفاء' : 'إظهار'}">
+                            ${p.is_active ? '👁️' : '🚫'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // تحميل الطلبات
+        async function loadOrders() {
+            const res = await apiFetch('admin/store/orders.php');
+            if (!res?.data) return;
+
+            const list = document.getElementById('ordersList');
+            list.innerHTML = res.data.map(o => `
+                <div class="product-row">
+                    <div><strong>#${o.id}</strong></div>
+                    <div>${o.deacon_name}</div>
+                    <div>${o.product_name}</div>
+                    <div>
+                        ${o.payment_method === 'points' ? '👑 نقاط' : 
+                          o.payment_method === 'cash' ? '💵 كاش' : '🔄 مختلط'}
+                    </div>
+                    <div>
+                        ${o.points_used ? `${o.points_used} نقطة ` : ''}
+                        ${o.cash_paid ? `${o.cash_paid} جنيه` : ''}
+                    </div>
+                    <div>
+                        <span class="status-badge status-${o.status}">
+                            ${o.status === 'pending' ? 'معلق' :
+                              o.status === 'approved' ? 'موافق' :
+                              o.status === 'rejected' ? 'مرفوض' : 'تم التسليم'}
+                        </span>
+                    </div>
+                    <div>
+                        <button class="action-btn" onclick="updateOrderStatus(${o.id}, 'approved')" title="موافقة">✅</button>
+                        <button class="action-btn" onclick="updateOrderStatus(${o.id}, 'rejected')" title="رفض">❌</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // إضافة منتج
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDesc').value,
+                price: document.getElementById('productPrice').value,
+                cash_price: document.getElementById('productCash').value || null,
+                stock: document.getElementById('productStock').value,
+                category: document.getElementById('productCategory').value,
+                image_url: document.getElementById('productImage').value
+            };
+
+            const res = await apiFetch('admin/store/products.php', 'POST', productData);
+            if (res?.success) {
+                showToast('تم إضافة المنتج بنجاح', 'success');
+                e.target.reset();
+                switchTab('products');
+                loadProducts();
+            }
+        });
+
+        // تحديث حالة الطلب
+        async function updateOrderStatus(orderId, status) {
+            const notes = prompt('أدخل ملاحظات للإدارة (اختياري):');
+            const res = await apiFetch('admin/store/update_order.php', 'POST', {
+                order_id: orderId,
+                status: status,
+                admin_notes: notes
+            });
+            if (res?.success) {
+                showToast(`تم ${status === 'approved' ? 'الموافقة على' : 'رفض'} الطلب`, 'success');
+                loadOrders();
+            }
+        }
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.pathname.includes('admin_store.html')) {
+                loadProducts();
+                loadOrders();
+            }
+        });
+        
+        
+    </script>
+</body>
+
+</html>

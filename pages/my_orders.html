@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلباتي - معرض الطايو</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .orders-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .order-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .order-card:hover {
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .order-status {
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 0.5rem 2rem;
+            background: var(--warning-color);
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transform: rotate(45deg) translate(25px, -15px);
+            width: 150px;
+            text-align: center;
+        }
+        
+        .order-status.pending { background: var(--warning-color); }
+        .order-status.approved { background: var(--success-color); }
+        .order-status.rejected { background: var(--danger-color); }
+        .order-status.delivered { background: var(--info-color); }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .order-id {
+            font-weight: 800;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        .order-date {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .order-product {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .product-image {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-hover);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+        
+        .product-price {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+        
+        .order-payment {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin: 1rem 0;
+        }
+        
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .payment-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .admin-notes {
+            background: rgba(184, 134, 11, 0.1);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border-right: 4px solid var(--secondary-color);
+            margin-top: 1rem;
+        }
+        
+        .empty-orders {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar (نفس التصميم) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo_store.html" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>معرض الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="my_orders.html" class="nav-link">
+                                <span class="nav-icon">📦</span>
+                                <span>طلباتي</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>طلباتي</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <button class="my-orders-btn" onclick="window.location.href='tayo_store.html'">
+                            <span>🛍️</span>
+                            <span>العودة للمتجر</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content orders-container" id="ordersContainer">
+                <div style="text-align:center; padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        async function loadMyOrders() {
+            const container = document.getElementById('ordersContainer');
+            
+            const res = await apiFetch('tayo_store/my_orders.php');
+            if (!res?.data) return;
+
+            const orders = res.data;
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-orders">
+                        <div class="empty-icon">📦</div>
+                        <h3 style="margin-bottom:1rem">لا توجد طلبات حتى الآن</h3>
+                        <p class="text-muted" style="margin-bottom:2rem">تصفح المتجر واختر منتجاتك المفضلة</p>
+                        <a href="tayo_store.html" class="btn btn-primary">تسوق الآن</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-status ${order.status}">
+                        ${order.status === 'pending' ? 'قيد المراجعة' : 
+                          order.status === 'approved' ? 'تم الموافقة' :
+                          order.status === 'rejected' ? 'مرفوض' : 'تم التسليم'}
+                    </div>
+                    
+                    <div class="order-header">
+                        <span class="order-id">#${order.id}</span>
+                        <span class="order-date">${new Date(order.order_date).toLocaleDateString('ar-EG')}</span>
+                    </div>
+
+                    <div class="order-product">
+                        <div class="product-image">
+                            ${order.product_image || '🎁'}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${order.product_name}</div>
+                            <div class="product-price">${order.product_price} نقطة</div>
+                        </div>
+                    </div>
+
+                    <div class="order-payment">
+                        <div class="payment-row">
+                            <span>طريقة الدفع:</span>
+                            <span>
+                                ${order.payment_method === 'points' ? '👑 نقاط الطايو' : 
+                                  order.payment_method === 'cash' ? '💵 كاش' : '🔄 مختلط'}
+                            </span>
+                        </div>
+                        ${order.points_used ? `
+                            <div class="payment-row">
+                                <span>النقاط المستخدمة:</span>
+                                <span style="color:var(--secondary-color); font-weight:700">${order.points_used}</span>
+                            </div>
+                        ` : ''}
+                        ${order.cash_paid ? `
+                            <div class="payment-row">
+                                <span>المبلغ النقدي:</span>
+                                <span style="color:var(--success-color); font-weight:700">${order.cash_paid} جنيه</span>
+                            </div>
+                        ` : ''}
+                        <div class="payment-row">
+                            <span>الإجمالي:</span>
+                            <span style="font-weight:800; color:var(--primary-color)">
+                                ${order.points_used || 0} نقطة ${order.cash_paid ? `+ ${order.cash_paid} جنيه` : ''}
+                            </span>
+                        </div>
+                    </div>
+
+                    ${order.admin_notes ? `
+                        <div class="admin-notes">
+                            <strong>ملاحظات الإدارة:</strong>
+                            <p style="margin-top:0.5rem; color:var(--text-main)">${order.admin_notes}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Load orders on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.pathname.includes('my_orders.html')) {
+                loadMyOrders();
+            }
+        });
+    </script>
+</body>
+
+</html>

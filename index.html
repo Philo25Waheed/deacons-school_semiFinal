@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدرسة الشهيد إسطفانوس للألحان و الشمامسة</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Loading Animation -->
+    <div class="loader-wrapper" id="loader">
+        <div class="loader">
+            <div class="cross"></div>
+            <div class="cross"></div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+
+    <!-- Header & Navigation -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="index.html" class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة شهيد إسطفانوس للألحان و الشمامسة</span>
+                </a>
+
+                <div class="hamburger" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#home" class="nav-link active">الرئيسية</a></li>
+                    <li><a href="#about" class="nav-link">عن المدرسة</a></li>
+                    <li><a href="#features" class="nav-link">المميزات</a></li>
+                    <li><a href="#announcements" class="nav-link">التنبيهات</a></li>
+                    <li><a href="pages/login.html" class="nav-link btn-login">تسجيل الدخول</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 class="hero-title">اهلا بيك <span class="gold-text">فى مدرسة شهيد إسطفانوس للألحان و
+                            الشمامسة</span></h1>
+                    <p class="hero-subtitle">هدفنا هو تعليم الألحان و تسليم الطقوس الكنسية و اللغة القبطية</p>
+                    <div class="hero-buttons">
+                        <a href="#about" class="btn btn-secondary">تعرف علينا</a>
+                        <a href="pages/login.html" class="btn btn-primary">تسجيل الدخول</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="cross-large">✝</div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- About Section -->
+        <section id="about" class="about">
+            <div class="container">
+                <h2 class="section-title">عن <span class="gold-text">المدرسة</span></h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>مدرسة الشمامسة مؤسسة تعليمية دينية ملتزمة بتقديم تعليم عالي الجودة مع رعاية النمو الروحي.
+                            صُمم نظامنا الإداري لدعم الإداريين والمعلمين والطلاب وأولياء الأمور في مسيرتهم التعليمية.
+                        </p>
+                        <p>بتركيزنا على التميز والقيم المسيحية، نسعى لخلق بيئة تمكّن كل طالب من الازدهار أكاديميًا
+                            وروحيًا واجتماعيًا.
+                        </p>
+                    </div>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="studentCount">250+</div>
+                            <div class="stat-label">الطلاب</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="teacherCount">15+</div>
+                            <div class="stat-label">الخدام</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="classCount">20+</div>
+                            <div class="stat-label">الفصول</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features">
+            <div class="container">
+                <h2 class="section-title">المميزات <span class="gold-text">المدرسة</span></h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>المواد الدراسية</h3>
+                        <p>يمكنك الوصول إلى مواد الدراسة والدروس الصوتية والموارد التعليمية وتنزيلها.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📝</div>
+                        <h3>امتحانات أونلاين</h3>
+                        <p>يمكنك الامتحان أونلاين مع تقييم تلقائي ونتائج فورية</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>تتبع الحضور</h3>
+                        <p>تتبع الحضور مع حسابات نسبة حضور حية</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👨‍👩‍👧</div>
+                        <h3>بوابة الآباء</h3>
+                        <p>يمكنك تتبع تقدم طالبك و الأداء</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏆</div>
+                        <h3>نظام الطايو</h3>
+                        <p>يمكنك الحصول على نقاط لإنجازاتك و المشاركة</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h3>لوحة التحكم</h3>
+                        <p>إطارات رؤية لنتائج الطلاب و الحضور</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Announcements Preview -->
+        <section id="announcements" class="announcements">
+            <div class="container">
+                <h2 class="section-title">الاحدث <span class="gold-text">التنبيهات</span></h2>
+                <div class="announcements-list">
+                    <div class="announcement-card">
+                        <div class="announcement-date">15 مارس 2026</div>
+                        <h3>الاجازة الصيفية</h3>
+                        <p>ساعة المدرسة مغلقة لفترة نهاية الأسبوع من 20-27 مارس. الدراسات تعود في 28 مارس.</p>
+                    </div>
+                    <div class="announcement-card">
+                        <div class="announcement-date">10 مارس 2026</div>
+                        <h3>الاجتماع بين والدي المدرسة والمعلم</h3>
+                        <p>الاجتماع بين والدي المدرسة والمعلم سيتم في 25 مارس. يرجى التسجيل في فترات الوقت.</p>
+                    </div>
+                    <div class="announcement-card">
+                        <div class="announcement-date">5 مارس 2026</div>
+                        <h3>الخدمة المسيحية السنوية</h3>
+                        <p>انضموا لنا في الخدمة المسيحية السنوية في 30 مارس في الساعة 10:00 صباحا.</p>
+                    </div>
+                </div>
+                <div class="announcements-more">
+                    <a href="pages/login.html" class="btn btn-secondary">المزيد من التنبيهات</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="cta">
+            <div class="container">
+                <h2>هل تريد البدء؟</h2>
+                <p>انضم إلى مدرسة الشمامسة</p>
+                <a href="pages/login.html" class="btn btn-primary btn-large">تسجيل الدخول</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>مدرسة الشهيد إسطفانوس للألحان و الشمامسة</h3>
+                    <p>تسليم اللألحان القبطية و إنشاء انسان مسيحي واعي للطقوس الارثؤذوكسية</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">FB</a>
+                        <!--  <a href="#" class="social-link">TW</a>
+                        <a href="#" class="social-link">IG</a> -->
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">الرئيسية</a></li>
+                        <li><a href="#about">عن المدرسة</a></li>
+                        <li><a href="#features">المميزات</a></li>
+                        <li><a href="pages/login.html">تسجيل الدخول</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>اتصل بنا</h3>
+                    <p>📍 كنيسة العذراء مريم و الانبا رويس - حدائق الأهرام</p>
+                    <p>📞 0123456789</p>
+                    <p>✉️ info@deaconsschool.edu</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 مدرسة الشهيد إسطفانوس للألحان و الشمامسة. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

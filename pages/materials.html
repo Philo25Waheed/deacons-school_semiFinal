@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المواد الدراسية - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="materials.html" class="nav-link">
+                                <span class="nav-icon">📚</span>
+                                <span>المواد الدراسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="exam.html" class="nav-link">
+                                <span class="nav-icon">📝</span>
+                                <span>الامتحانات</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="attendance.html" class="nav-link">
+                                <span class="nav-icon">📅</span>
+                                <span>سجل الحضور</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo.html" class="nav-link">
+                                <span class="nav-icon tayo-crown">👑</span>
+                                <span>نقاط الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item admin-only" data-roles="admin">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>المواد الدراسية</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="materialsContent">
+                <div style="text-align:center;padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Layout Template -->
+    <template id="materialsLayout">
+        <div id="adminMaterialsControls" style="display:none; margin-bottom:2rem">
+            <button class="btn btn-primary" onclick="alert('مودال رفع المادة (PDF/Audio) سيظهر هنا')">+ رفع مادة
+                جديدة</button>
+        </div>
+        <div class="dashboard-grid">
+            <div class="card" style="grid-column: 1 / -1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                    <h3>المواد المتاحة</h3>
+                    <select id="typeFilter" class="form-control" style="width:200px" onchange="loadMaterials()">
+                        <option value="">كل الأنواع</option>
+                        <option value="ملف">ملفات PDF / Word</option>
+                        <option value="صوت">صوتيات (ألحان)</option>
+                        <option value="فيديو">فيديوهات</option>
+                    </select>
+                </div>
+
+                <div id="materialsList"
+                    style="display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:1.5rem;">
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        async function initMaterials() {
+            document.getElementById('materialsContent').innerHTML = document.getElementById('materialsLayout').innerHTML;
+
+            if (['admin', 'servant'].includes(currentUser.role)) {
+                document.getElementById('adminMaterialsControls').style.display = 'block';
+            }
+
+            await loadMaterials();
+        }
+
+        async function loadMaterials() {
+            const type = document.getElementById('typeFilter').value;
+            const ep = currentUser.role === 'admin' ? `admin/materials.php${type ? '?type=' + type : ''}` : `deacon/materials.php${type ? '?type=' + type : ''}`;
+
+            const res = await apiFetch(ep);
+            if (!res) return;
+
+            const list = document.getElementById('materialsList');
+            if (res.data.length === 0) {
+                list.innerHTML = `<p class="text-muted" style="grid-column:1/-1">لا توجد مواد للمرحلة المحددة.</p>`;
+                return;
+            }
+
+            const icons = { 'ملف': '📄', 'صوت': '🎵', 'فيديو': '🎥' };
+
+            list.innerHTML = res.data.map(m => `
+                <div style="border:1px solid var(--border-color);border-radius:var(--border-radius-sm);padding:1.5rem">
+                    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+                        <div style="width:50px;height:50px;background:var(--bg-hover);display:flex;align-items:center;justify-content:center;font-size:1.5rem;border-radius:10px">
+                            ${icons[m.file_type] || '📎'}
+                        </div>
+                        <div>
+                            <h4 style="color:var(--primary-color);margin-bottom:0.25rem">${m.title}</h4>
+                            <span class="badge bg-stage-3">${m.subject_name || m.file_type}</span>
+                        </div>
+                    </div>
+                    <p class="text-muted" style="font-size:0.9rem;margin-bottom:1.5rem;min-height:40px">
+                        ${m.description || 'لا يوجد وصف متاح.'}
+                    </p>
+                    
+                    ${m.file_type === 'صوت' ? `
+                        <audio controls style="width:100%;margin-bottom:1rem">
+                            <source src="../${m.file_path}" type="audio/mpeg">
+                        </audio>
+                    ` : ''}
+
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span class="text-muted" style="font-size:0.85rem">حجم: ${Math.round(m.file_size / 1024)} KB</span>
+                        <button class="btn btn-outline" onclick="downloadMaterial(${m.id}, '../${m.file_path}')">تحميل</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function downloadMaterial(id, path) {
+            // Count download metric
+            if (currentUser.role === 'deacon') {
+                apiFetch('deacon/materials.php', 'POST', { material_id: id });
+            }
+            // Trigger download via anchor
+            const a = document.createElement('a');
+            a.href = path;
+            a.target = '_blank';
+            a.download = '';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+
+</html>

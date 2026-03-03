@@ -1,0 +1,332 @@
+🚀 Deacons School Management System
+Backend Architecture – Laravel 12 + MySQL
+🎯 Project Objective
+
+Build a scalable, secure, production-ready RESTful Backend API using:
+
+Laravel 12
+
+MySQL
+
+Eloquent ORM
+
+Laravel Sanctum (API authentication)
+
+This backend will power a church school management system supporting:
+
+Role-based authentication
+
+Attendance tracking
+
+Online examinations
+
+Study materials management
+
+Points (Taio) system
+
+Global notifications
+
+Admin control panel
+
+The system must follow clean architecture principles and be ready for deployment.
+
+🏗️ Technical Stack
+
+PHP 8.3+
+
+Laravel 12
+
+MySQL 8+
+
+Laravel Sanctum (Token Auth)
+
+Eloquent ORM
+
+RESTful API
+
+JSON responses only
+
+🔐 Authentication & Authorization
+Authentication System
+
+Use:
+
+Laravel Sanctum
+
+Features:
+
+Login
+
+Register
+
+Logout
+
+Token-based authentication
+
+Password hashing (bcrypt)
+
+Email uniqueness validation
+
+Role-Based Access Control (RBAC)
+
+Roles:
+
+Admin
+
+Servant
+
+Student
+
+Parent
+
+Use:
+
+roles table
+
+role_user pivot table OR role column in users table
+
+Laravel Gates & Policies
+
+Each endpoint must be protected using:
+
+Middleware
+
+Role checking
+
+Policy validation
+
+🗄️ Database Schema (MySQL)
+1️⃣ users table
+Field	Type
+id	bigint
+name	string
+email	string (unique)
+password	string
+role	enum (admin, servant, student, parent)
+stage_id	foreign key (nullable)
+parent_id	foreign key (nullable)
+created_at	timestamp
+updated_at	timestamp
+2️⃣ stages table
+Field	Type
+id	bigint
+name	string
+description	text
+3️⃣ study_materials table
+Field	Type
+id	bigint
+title	string
+description	text
+stage_id	foreign key
+subject	string
+type	enum (pdf, audio, notes)
+file_path	string
+download_count	integer
+created_by	foreign key (users)
+timestamps	
+4️⃣ exams table
+Field	Type
+id	bigint
+title	string
+stage_id	foreign key
+duration_minutes	integer
+total_marks	integer
+created_by	foreign key
+timestamps	
+5️⃣ questions table
+Field	Type
+id	bigint
+exam_id	foreign key
+question_text	text
+type	enum (mcq, true_false)
+correct_answer	string
+options	json
+marks	integer
+6️⃣ exam_attempts table
+Field	Type
+id	bigint
+exam_id	foreign key
+student_id	foreign key
+score	integer
+answers	json
+submitted_at	timestamp
+7️⃣ attendance table
+Field	Type
+id	bigint
+student_id	foreign key
+stage_id	foreign key
+date	date
+status	enum (present, absent)
+8️⃣ points table (Taio System)
+Field	Type
+id	bigint
+student_id	foreign key
+added_by	foreign key
+points	integer
+reason	text
+created_at	timestamp
+9️⃣ notifications table
+Field	Type
+id	bigint
+title	string
+message	text
+role_target	enum (all, admin, servant, student, parent)
+priority	enum (low, medium, high)
+expires_at	datetime (nullable)
+created_by	foreign key
+timestamps	
+🔟 notification_user table (Read Status)
+Field	Type
+id	bigint
+notification_id	foreign key
+user_id	foreign key
+is_read	boolean
+📡 API Endpoints Structure
+🔐 Auth Routes
+POST   /api/register
+POST   /api/login
+POST   /api/logout
+GET    /api/user
+👥 Users Management (Admin Only)
+GET    /api/users
+POST   /api/users
+PUT    /api/users/{id}
+DELETE /api/users/{id}
+📚 Study Materials
+GET    /api/materials
+POST   /api/materials
+PUT    /api/materials/{id}
+DELETE /api/materials/{id}
+
+Filters:
+
+stage
+
+subject
+
+type
+
+📝 Exams
+GET    /api/exams
+POST   /api/exams
+PUT    /api/exams/{id}
+DELETE /api/exams/{id}
+❓ Questions
+POST   /api/exams/{id}/questions
+PUT    /api/questions/{id}
+DELETE /api/questions/{id}
+🎓 Exam Attempts
+POST   /api/exams/{id}/submit
+GET    /api/students/{id}/exam-history
+
+Auto-grading must be handled in backend logic.
+
+✅ Attendance
+POST   /api/attendance/mark
+GET    /api/attendance/student/{id}
+GET    /api/attendance/stage/{id}
+🎖️ Points
+POST   /api/points/add
+GET    /api/students/{id}/points
+GET    /api/leaderboard
+🔔 Notifications
+GET    /api/notifications
+POST   /api/notifications
+PUT    /api/notifications/{id}
+DELETE /api/notifications/{id}
+POST   /api/notifications/{id}/mark-read
+🧠 Backend Architecture Rules
+
+Must implement:
+
+Repository Pattern
+
+Service Layer
+
+Form Request Validation
+
+API Resources (transformers)
+
+Exception handling
+
+Pagination for large results
+
+Proper HTTP status codes
+
+JSON standardized response format
+
+🔒 Security Requirements
+
+Sanctum token protection
+
+Role middleware
+
+Input validation
+
+Rate limiting
+
+CSRF protection
+
+SQL injection prevention (Eloquent)
+
+Password hashing
+
+📊 Business Logic Rules
+
+Student cannot retake restricted exam
+
+Attendance must not duplicate same date
+
+Points must log reason
+
+Notification expires automatically
+
+Parents can only view their child data
+
+🚀 Deployment Ready
+
+Must support:
+
+Environment variables (.env)
+
+Production config
+
+Database migration
+
+Seeders for demo data
+
+API documentation (Swagger optional)
+
+📦 Final Backend Deliverables
+
+Clean Laravel 12 project
+
+Organized folder structure
+
+Proper migrations
+
+Seeders
+
+Controllers
+
+Policies
+
+Middleware
+
+API routes
+
+Fully documented endpoints
+
+🔮 Future Scalability
+
+WebSocket real-time notifications
+
+Queue jobs for heavy tasks
+
+Email notifications
+
+Cloud storage for files
+
+Role permissions table (advanced RBAC)
+
+Multi-church system support

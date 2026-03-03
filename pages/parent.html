@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة ولي الأمر - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item active parent-only" data-roles="parent">
+                            <a href="parent.html" class="nav-link">
+                                <span class="nav-icon">👨‍👩‍👦</span>
+                                <span>بوابة ولي الأمر</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>بوابة ولي الأمر</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="parentContent">
+                <div style="text-align:center;padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Parent UI Template -->
+    <template id="parentDashboardTpl">
+        <div class="card" style="margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center"
+            id="childSelectorWrapper">
+            <div>
+                <h3>متابعة الأبناء</h3>
+                <p class="text-muted">اختر الابن لعرض تفاصيل تقييمه</p>
+            </div>
+            <select id="childSelector" class="form-control" style="width:250px"
+                onchange="loadParentDashboard(this.value)"></select>
+        </div>
+
+        <div id="childDataWrapper" style="display:none">
+            <div class="greeting-card">
+                <h2 id="cName">...</h2>
+                <span class="badge bg-stage-4" id="cStage">...</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-icon" style="color:var(--success-color)">📈</div>
+                    <div class="stat-info">
+                        <h3>مواظبة الحضور (30 يوم)</h3>
+                        <div class="stat-value" id="cAttPct">0%</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon tayo-crown" style="color:var(--secondary-color)">👑</div>
+                    <div class="stat-info">
+                        <h3>نقاط الطايو</h3>
+                        <div class="stat-value" id="cTayo">0</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon" style="color:var(--primary-color)">🏅</div>
+                    <div class="stat-info">
+                        <h3>ترتيب المرحلة</h3>
+                        <div class="stat-value" id="cRank">#0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3 style="margin-bottom:1.5rem">آخر نتائج الامتحانات</h3>
+                    <ul class="tayo-rank-list" id="cExams"></ul>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom:1.5rem">إعلانات الإدارة</h3>
+                    <ul class="tayo-rank-list" id="cAnnouncements"></ul>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        async function initParent() {
+            if (currentUser.role !== 'parent') { window.location.href = 'dashboard.html'; return; }
+            document.getElementById('parentContent').innerHTML = document.getElementById('parentDashboardTpl').innerHTML;
+            await loadParentDashboard(null);
+        }
+
+        async function loadParentDashboard(deaconId) {
+            const url = deaconId ? `parent/dashboard.php?deacon_id=${deaconId}` : 'parent/dashboard.php';
+            const res = await apiFetch(url);
+            if (!res) return;
+
+            const d = res.data;
+            if (d.children.length === 0) {
+                document.getElementById('childSelectorWrapper').style.display = 'none';
+                document.getElementById('parentContent').innerHTML = '<div class="card"><h3>لا يوجد أبناء مرتبطين بحسابك. يرجى مراجعة إدارة المدرسة.</h3></div>';
+                return;
+            }
+
+            // Populate selector if needed
+            const sel = document.getElementById('childSelector');
+            if (sel.options.length === 0) {
+                d.children.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id; opt.textContent = c.name;
+                    sel.appendChild(opt);
+                });
+                if (d.selected) sel.value = d.selected.id;
+            }
+
+            // Bind data
+            document.getElementById('childDataWrapper').style.display = 'block';
+            document.getElementById('cName').textContent = d.selected.name;
+            document.getElementById('cStage').textContent = d.selected.stage_name;
+            document.getElementById('cStage').style.background = d.selected.color;
+            document.getElementById('cAttPct').textContent = `${d.attendance.percentage}%`;
+            document.getElementById('cTayo').textContent = d.tayo.total_points;
+            document.getElementById('cRank').textContent = `#${d.tayo.rank}`;
+
+            // Exams
+            const elExams = document.getElementById('cExams');
+            if (d.exams.length === 0) elExams.innerHTML = '<li class="text-muted">لا يوجد نتائج امتحانات.</li>';
+            else elExams.innerHTML = d.exams.map(e => `
+                <li class="rank-item" style="border-right:4px solid var(--${e.status === 'ناجح' ? 'success' : 'danger'}-color)">
+                    <div class="rank-details">
+                        <strong style="color:var(--text-main)">${e.title}</strong>
+                    </div>
+                    <div class="rank-score" style="font-size:1.1rem">
+                        ${e.score} / ${e.total_marks} <span style="font-size:0.8rem;color:var(--text-muted)">(${e.percentage}%)</span>
+                    </div>
+                </li>
+            `).join('');
+
+            // Announcements
+            const elAnn = document.getElementById('cAnnouncements');
+            if (d.announcements.length === 0) elAnn.innerHTML = '<li class="text-muted">لا توجد إعلانات حالياً.</li>';
+            else elAnn.innerHTML = d.announcements.map(a => `
+                <li class="rank-item" style="align-items:flex-start;flex-direction:column;gap:0.5rem">
+                    <strong style="color:var(--danger-color)">${a.title}</strong>
+                    <p class="text-muted" style="font-size:0.9rem">${a.content}</p>
+                    <small style="color:#cbd5e1">${a.created_at.split(' ')[0]}</small>
+                </li>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>

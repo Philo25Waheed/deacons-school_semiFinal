@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* إضافة تذييل للمعرض في الصفحة الرئيسية */
+        .store-preview {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: var(--border-radius);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .store-preview-content h3 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .store-preview-content p {
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .store-preview-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .preview-stat {
+            text-align: center;
+        }
+        
+        .preview-stat .number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+        
+        .preview-stat .label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .quick-action-card {
+            background: var(--bg-card);
+            padding: 1.5rem 1rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary-color);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .quick-action-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .quick-action-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* لوحة الخادم */
+        .servant-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .servant-stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .servant-stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .servant-stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* لوحة الأدمن */
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .admin-stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .admin-stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .servant-stats {
+                grid-template-columns: 1fr;
+            }
+            .admin-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .store-preview {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            .admin-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Announcements */
+        .announcement-item {
+            padding: 1rem;
+            border-right: 4px solid var(--danger-color);
+            background: var(--bg-main);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 1rem;
+        }
+
+        .announcement-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .announcement-content {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Featured Products */
+        .featured-product {
+            background: var(--bg-card);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .featured-product:hover {
+            transform: translateY(-3px);
+            border-color: var(--secondary-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .featured-product-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .featured-product-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .featured-product-price {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <!-- الرئيسية (الكل) -->
+                        <li class="nav-item active" data-roles="admin,servant,deacon">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+
+                        <!-- المواد الدراسية (admin, servant, deacon) -->
+                        <li class="nav-item" data-roles="admin,servant,deacon">
+                            <a href="materials.html" class="nav-link">
+                                <span class="nav-icon">📚</span>
+                                <span>المواد الدراسية</span>
+                            </a>
+                        </li>
+
+                        <!-- الامتحانات (admin, servant, deacon) -->
+                        <li class="nav-item" data-roles="admin,servant,deacon">
+                            <a href="exam.html" class="nav-link">
+                                <span class="nav-icon">📝</span>
+                                <span>الامتحانات</span>
+                            </a>
+                        </li>
+
+                        <!-- سجل الحضور (admin, servant, deacon) -->
+                        <li class="nav-item" data-roles="admin,servant,deacon">
+                            <a href="attendance.html" class="nav-link">
+                                <span class="nav-icon">📅</span>
+                                <span>سجل الحضور</span>
+                            </a>
+                        </li>
+
+                        <!-- نقاط الطايو (admin, servant, deacon) -->
+                        <li class="nav-item" data-roles="admin,servant,deacon">
+                            <a href="tayo.html" class="nav-link">
+                                <span class="nav-icon tayo-crown">👑</span>
+                                <span>نقاط الطايو</span>
+                            </a>
+                        </li>
+
+                        <!-- معرض الطايو (deacon فقط) -->
+                        <li class="nav-item" data-roles="deacon">
+                            <a href="tayo_store.html" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>معرض الطايو</span>
+                            </a>
+                        </li>
+
+                        <!-- طلباتي (deacon فقط) -->
+                        <li class="nav-item" data-roles="deacon">
+                            <a href="my_orders.html" class="nav-link">
+                                <span class="nav-icon">📦</span>
+                                <span>طلباتي</span>
+                            </a>
+                        </li>
+
+                        <!-- لوحة الإدارة (admin فقط) -->
+                        <li class="nav-item" data-roles="admin">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+
+                        <!-- إدارة المتجر (admin فقط) -->
+                        <li class="nav-item" data-roles="admin">
+                            <a href="admin_store.html" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>إدارة المتجر</span>
+                            </a>
+                        </li>
+
+                        <!-- بوابة ولي الأمر (parent فقط) -->
+                        <li class="nav-item" data-roles="parent">
+                            <a href="parent.html" class="nav-link">
+                                <span class="nav-icon">👨‍👩‍👦</span>
+                                <span>بوابة ولي الأمر</span>
+                            </a>
+                        </li>
+
+                        <!-- تسجيل خروج (الكل) -->
+                        <li class="nav-item" style="margin-top:2rem" data-roles="admin,servant,deacon,parent">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>لوحة التحكم</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">جاري التحميل...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">
+                            A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="dashboardContent">
+                <!-- هيتم تعبئته من الـ JavaScript -->
+                <div style="text-align:center;padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                    <p style="margin-top:1rem; color:var(--text-muted)">جاري تحميل البيانات...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Toast Notifications Template -->
+    <template id="toastTemplate">
+        <div class="toast">
+            <span class="toast-message"></span>
+        </div>
+    </template>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Menu Toggle للموبايل
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // إغلاق الـ sidebar عند الضغط على رابط (للموبايل)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        // دالة initDashboard - هتتنفذ من main.js
+        // لكن هنكتبها هنا كمان للتوضيح
+        async function initDashboard() {
+            console.log('Initializing dashboard for role:', currentUser?.role);
+            
+            const container = document.getElementById('dashboardContent');
+            if (!container) return;
+
+            // عرض المحتوى حسب الدور
+            if (currentUser.role === 'deacon') {
+                // بيانات وهمية للشماس
+                const deaconData = {
+                    stage_name: 'مرحلة تالتة و رابعة ابتدائي',
+                    stage_color: '#10B981',
+                    attendance: { percentage: 85 },
+                    tayo: { total_points: 120, rank: 3 },
+                    announcements: [
+                        { title: 'اجتماع الخدام', content: 'اجتماع يوم الجمعة الساعة 6 مساءً' },
+                        { title: 'امتحان الألحان', content: 'امتحان نهاية الأسبوع يوم السبت القادم' }
+                    ]
+                };
+
+                const featuredProducts = [
+                    { name: 'كتاب المزامير', price: 50, icon: '📖' },
+                    { name: 'ميدالية فضية', price: 30, icon: '🏅' },
+                    { name: 'قاموس قبطي', price: 75, icon: '📚' }
+                ];
+
+                container.innerHTML = `
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <div class="quick-action-card" onclick="window.location.href='tayo_store.html'">
+                            <div class="quick-action-icon">🛍️</div>
+                            <div class="quick-action-title">معرض الطايو</div>
+                            <div class="quick-action-sub">استبدل نقاطك</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='my_orders.html'">
+                            <div class="quick-action-icon">📦</div>
+                            <div class="quick-action-title">طلباتي</div>
+                            <div class="quick-action-sub">تتبع طلباتك</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='exam.html'">
+                            <div class="quick-action-icon">📝</div>
+                            <div class="quick-action-title">امتحانات</div>
+                            <div class="quick-action-sub">اختبارات جديدة</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='materials.html'">
+                            <div class="quick-action-icon">📚</div>
+                            <div class="quick-action-title">مواد دراسية</div>
+                            <div class="quick-action-sub">تحميل ومراجعة</div>
+                        </div>
+                    </div>
+
+                    <!-- Greeting Card -->
+                    <div class="greeting-card">
+                        <h2>أهلاً يا ${currentUser.name} ✝</h2>
+                        <span class="badge" style="background:${deaconData.stage_color};font-size:1.2rem;padding:0.5rem 1rem">
+                            ${deaconData.stage_name}
+                        </span>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-info">
+                                <h3>نسبة الحضور</h3>
+                                <div class="stat-value">${deaconData.attendance.percentage}%</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon tayo-crown">👑</div>
+                            <div class="stat-info">
+                                <h3>نقاط الطايو</h3>
+                                <div class="stat-value">${deaconData.tayo.total_points}</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">🏅</div>
+                            <div class="stat-info">
+                                <h3>الترتيب بالمرحلة</h3>
+                                <div class="stat-value">#${deaconData.tayo.rank}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Store Preview -->
+                    <div class="store-preview">
+                        <div class="store-preview-content">
+                            <h3>🛍️ معرض الطايو</h3>
+                            <p>استبدل نقاطك بمنتجات حصرية</p>
+                            <a href="tayo_store.html" class="btn btn-secondary" style="background:white; color:var(--primary-color)">تصفح المتجر</a>
+                        </div>
+                        <div class="store-preview-stats">
+                            <div class="preview-stat">
+                                <div class="number">${deaconData.tayo.total_points}</div>
+                                <div class="label">نقاطك</div>
+                            </div>
+                            <div class="preview-stat">
+                                <div class="number">${featuredProducts.length}</div>
+                                <div class="label">منتجات جديدة</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Featured Products -->
+                    <div style="margin-top:2rem">
+                        <h3 style="margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem">
+                            <span>🔥 أحدث المنتجات</span>
+                            <a href="tayo_store.html" style="font-size:0.9rem; color:var(--secondary-color)">عرض الكل</a>
+                        </h3>
+                        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem">
+                            ${featuredProducts.map(p => `
+                                <div class="featured-product" onclick="window.location.href='tayo_store.html'">
+                                    <div class="featured-product-icon">${p.icon}</div>
+                                    <div class="featured-product-name">${p.name}</div>
+                                    <div class="featured-product-price">${p.price} نقطة</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Announcements -->
+                    ${deaconData.announcements.length ? `
+                        <div class="card" style="margin-top:2rem">
+                            <h3 style="color:var(--danger-color);margin-bottom:1rem">🔔 إعلانات هامة</h3>
+                            <div>
+                                ${deaconData.announcements.map(a => `
+                                    <div class="announcement-item">
+                                        <div class="announcement-title">${a.title}</div>
+                                        <div class="announcement-content">${a.content}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+
+            } else if (currentUser.role === 'servant') {
+                // بيانات وهمية للخادم
+                container.innerHTML = `
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <div class="quick-action-card" onclick="window.location.href='attendance.html'">
+                            <div class="quick-action-icon">📅</div>
+                            <div class="quick-action-title">تسجيل حضور</div>
+                            <div class="quick-action-sub">تحديد غياب اليوم</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='tayo.html'">
+                            <div class="quick-action-icon">👑</div>
+                            <div class="quick-action-title">إدارة الطايو</div>
+                            <div class="quick-action-sub">إضافة/خصم نقاط</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='exam.html'">
+                            <div class="quick-action-icon">📝</div>
+                            <div class="quick-action-title">الامتحانات</div>
+                            <div class="quick-action-sub">إنشاء ومتابعة</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='materials.html'">
+                            <div class="quick-action-icon">📚</div>
+                            <div class="quick-action-title">المواد</div>
+                            <div class="quick-action-sub">رفع مواد جديدة</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Greeting -->
+                    <div class="greeting-card">
+                        <h2>مرحباً أستاذ ${currentUser.name}</h2>
+                        <p class="text-muted">خادم مرحلة ${currentUser.stages?.[0]?.stage_name || 'المرحلة'}</p>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="servant-stats">
+                        <div class="servant-stat-card">
+                            <div class="servant-stat-number">12</div>
+                            <div class="servant-stat-label">مخدومين</div>
+                        </div>
+                        <div class="servant-stat-card">
+                            <div class="servant-stat-number">3</div>
+                            <div class="servant-stat-label">امتحانات نشطة</div>
+                        </div>
+                        <div class="servant-stat-card">
+                            <div class="servant-stat-number">85%</div>
+                            <div class="servant-stat-label">متوسط الحضور</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <h3 style="margin-bottom:1rem">📋 آخر النشاطات</h3>
+                        <ul class="tayo-rank-list">
+                            <li class="rank-item">
+                                <span>تم تسجيل حضور 8 شمامسة اليوم</span>
+                                <small class="text-muted">منذ ساعة</small>
+                            </li>
+                            <li class="rank-item">
+                                <span>تم إضافة 5 نقاط لبيتر ممدوح</span>
+                                <small class="text-muted">منذ 3 ساعات</small>
+                            </li>
+                            <li class="rank-item">
+                                <span>امتحان جديد تم إنشاؤه</span>
+                                <small class="text-muted">الأمس</small>
+                            </li>
+                        </ul>
+                    </div>
+                `;
+
+            } else if (currentUser.role === 'admin') {
+                // بيانات وهمية للأدمن
+                container.innerHTML = `
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <div class="quick-action-card" onclick="window.location.href='admin.html'">
+                            <div class="quick-action-icon">👥</div>
+                            <div class="quick-action-title">المستخدمين</div>
+                            <div class="quick-action-sub">إدارة الصلاحيات</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='admin_store.html'">
+                            <div class="quick-action-icon">🛍️</div>
+                            <div class="quick-action-title">إدارة المتجر</div>
+                            <div class="quick-action-sub">منتجات وطلبات</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='tayo.html'">
+                            <div class="quick-action-icon">👑</div>
+                            <div class="quick-action-title">نظام الطايو</div>
+                            <div class="quick-action-sub">إدارة النقاط</div>
+                        </div>
+                        <div class="quick-action-card" onclick="window.location.href='attendance.html'">
+                            <div class="quick-action-icon">📅</div>
+                            <div class="quick-action-title">الحضور</div>
+                            <div class="quick-action-sub">تقرير شامل</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Greeting -->
+                    <div class="greeting-card">
+                        <h2>مرحباً مدير النظام ${currentUser.name}</h2>
+                        <p class="text-muted">لوحة التحكم الرئيسية</p>
+                    </div>
+                    
+                    <!-- Admin Stats -->
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon">👥</div>
+                            <div class="admin-stat-info">
+                                <h3>إجمالي المستخدمين</h3>
+                                <div class="admin-stat-number">24</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon">🛍️</div>
+                            <div class="admin-stat-info">
+                                <h3>طلبات جديدة</h3>
+                                <div class="admin-stat-number">3</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon">👑</div>
+                            <div class="admin-stat-info">
+                                <h3>نقاط مصروفة</h3>
+                                <div class="admin-stat-number">1,250</div>
+                            </div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-icon">📚</div>
+                            <div class="admin-stat-info">
+                                <h3>المواد</h3>
+                                <div class="admin-stat-number">24</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="card">
+                        <h3 style="margin-bottom:1rem">📦 آخر الطلبات</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الطلب</th>
+                                    <th>الشماس</th>
+                                    <th>المنتج</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#101</td>
+                                    <td>بيتر ممدوح</td>
+                                    <td>كتاب المزامير</td>
+                                    <td><span class="badge status-متأخر">معلق</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#102</td>
+                                    <td>كيرلس جرجس</td>
+                                    <td>ميدالية فضية</td>
+                                    <td><span class="badge status-حاضر">تم الموافقة</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        // لو الـ main.js محملش الدالة، نشغلها هنا
+        if (typeof window.initDashboard !== 'function') {
+            window.initDashboard = initDashboard;
+        }
+    </script>
+</body>
+
+</html>

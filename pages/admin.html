@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-family: inherit;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-hover);
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .admin-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .admin-stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .admin-stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .admin-stat-number {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        /* Store Management */
+        .product-row, .order-row {
+            display: grid;
+            grid-template-columns: 60px 2fr 1fr 1fr 1fr 100px;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-row {
+            grid-template-columns: 80px 150px 2fr 1fr 1fr 120px 150px;
+        }
+
+        .row-header {
+            font-weight: 700;
+            color: var(--primary-color);
+            background: var(--bg-hover);
+            border-radius: var(--border-radius-sm) var(--border-radius-sm) 0 0;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .status-approved {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-rejected {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .status-delivered {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            margin: 0 0.25rem;
+        }
+
+        .action-btn.approve {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .action-btn.reject {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .action-btn.deliver {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .product-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .image-preview:hover {
+            border-color: var(--secondary-color);
+            background: var(--bg-hover);
+        }
+
+        .image-preview.has-image {
+            border: 2px solid var(--success-color);
+        }
+
+        .order-details-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .order-details-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="materials.html" class="nav-link">
+                                <span class="nav-icon">📚</span>
+                                <span>المواد الدراسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="exam.html" class="nav-link">
+                                <span class="nav-icon">📝</span>
+                                <span>الامتحانات</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="attendance.html" class="nav-link">
+                                <span class="nav-icon">📅</span>
+                                <span>سجل الحضور</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo.html" class="nav-link">
+                                <span class="nav-icon tayo-crown">👑</span>
+                                <span>نقاط الطايو</span>
+                            </a>
+                        </li>
+                        <!-- إدارة المتجر -->
+                        <li class="nav-item active">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="admin_store.html" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>معرض الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>لوحة الإدارة (Admin Panel)</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="adminContent">
+                <!-- Stats Overview -->
+                <div class="admin-stats-grid" id="adminStats">
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">👥</div>
+                        <div class="admin-stat-info">
+                            <h3>إجمالي المستخدمين</h3>
+                            <div class="admin-stat-number" id="statTotalUsers">0</div>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">👑</div>
+                        <div class="admin-stat-info">
+                            <h3>نقاط الطايو المصروفة</h3>
+                            <div class="admin-stat-number" id="statTotalPoints">0</div>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">🛍️</div>
+                        <div class="admin-stat-info">
+                            <h3>المنتجات</h3>
+                            <div class="admin-stat-number" id="statTotalProducts">0</div>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">📦</div>
+                        <div class="admin-stat-info">
+                            <h3>طلبات معلقة</h3>
+                            <div class="admin-stat-number" id="statPendingOrders">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('users')">
+                        <span>👥</span> إدارة المستخدمين
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('stages')">
+                        <span>📑</span> المراحل الدراسية
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('store')">
+                        <span>🛍️</span> نظرة سريعة على المتجر
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('system')">
+                        <span>⚙️</span> إعدادات النظام
+                    </button>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-content active">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h3>جميع المستخدمين</h3>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <span>+</span> إضافة مستخدم
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>الاسم</th>
+                                        <th>اسم المستخدم</th>
+                                        <th>الدور</th>
+                                        <th>المرحلة</th>
+                                        <th>نقاط الطايو</th>
+                                        <th>الحالة</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr>
+                                        <td colspan="7" style="text-align:center">جاري التحميل...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stages Tab (كما هي) -->
+                <div id="stagesTab" class="tab-content">
+                    <div class="card">
+                        <h3 style="margin-bottom:1.5rem">المراحل الدراسية في النظام</h3>
+                        <p class="text-muted" style="margin-bottom:2rem">المراحل مبرمجة مسبقاً في قاعدة البيانات.</p>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>المرحلة</th>
+                                    <th>اللون</th>
+                                    <th>الوصف</th>
+                                    <th>عدد الشمامسة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stagesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Store Quick View Tab -->
+                <div id="storeTab" class="tab-content">
+                    <div class="card" style="margin-bottom:2rem">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+                            <h3>🛍️ آخر الطلبات</h3>
+                            <a href="admin_store.html" class="btn btn-primary">إدارة المتجر كاملاً</a>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>الشماس</th>
+                                        <th>المنتج</th>
+                                        <th>طريقة الدفع</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                        <th>الإجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+                            <h3>🔥 المنتجات الأكثر مبيعاً</h3>
+                        </div>
+                        <div id="topProductsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:1rem"></div>
+                    </div>
+                </div>
+
+                <!-- System Config (كما هي) -->
+                <div id="systemTab" class="tab-content">
+                    <div class="card">
+                        <h3 style="margin-bottom:1.5rem">إعدادات الطايو والمتجر</h3>
+                        <div style="max-width:500px">
+                            <div class="form-group">
+                                <label>الحد الأدنى لنقاط الطايو للشراء</label>
+                                <input type="number" class="form-control" value="10" id="minPointsPurchase">
+                            </div>
+                            <div class="form-group">
+                                <label>الحد الأقصى لخصم النقاط في الطلب المختلط</label>
+                                <input type="number" class="form-control" value="50" id="maxPointsMixed">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveSystemSettings()">حفظ الإعدادات</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminLoader" style="display:none; text-align:center;padding:3rem">
+                <div class="spinner" style="margin:0 auto"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <button class="modal-close" onclick="closeAddUserModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-group">
+                        <label>الاسم بالكامل</label>
+                        <input type="text" id="newFullName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="newUsername" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="newPassword" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الدور</label>
+                        <select id="newRole" class="form-control" required>
+                            <option value="deacon">شماس</option>
+                            <option value="servant">خادم</option>
+                            <option value="parent">ولي أمر</option>
+                            <option value="admin">مدير</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المرحلة (للشمامسة)</label>
+                        <select id="newStage" class="form-control">
+                            <option value="">بدون مرحلة</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">إضافة المستخدم</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        let currentUser = null;
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            if (tabName === 'store') loadRecentOrders();
+        }
+
+        // Load all admin data
+        async function initAdmin() {
+            if (currentUser?.role !== 'admin') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            document.getElementById('adminLoader').style.display = 'none';
+            
+            // Load stats
+            await loadAdminStats();
+            
+            // Load users
+            await loadUsers();
+            
+            // Load stages
+            await loadStages();
+            
+            // Load stages dropdown for add user
+            await loadStagesDropdown();
+        }
+
+        // Load admin statistics
+        async function loadAdminStats() {
+            const usersRes = await apiFetch('admin/users.php');
+            const productsRes = await apiFetch('admin/store/products.php');
+            const ordersRes = await apiFetch('admin/store/orders.php?status=pending');
+            const pointsRes = await apiFetch('admin/tayo/total_points.php');
+
+            document.getElementById('statTotalUsers').textContent = usersRes?.data?.length || 0;
+            document.getElementById('statTotalPoints').textContent = pointsRes?.data?.total || 0;
+            document.getElementById('statTotalProducts').textContent = productsRes?.data?.length || 0;
+            document.getElementById('statPendingOrders').textContent = ordersRes?.data?.length || 0;
+        }
+
+        // Load users
+        async function loadUsers() {
+            const res = await apiFetch('admin/users.php');
+            if (!res) return;
+            
+            const tb = document.getElementById('usersTableBody');
+
+            const badgeClasses = {
+                'admin': 'bg-stage-5',
+                'servant': 'bg-stage-3',
+                'deacon': 'bg-stage-2',
+                'parent': 'bg-stage-4'
+            };
+
+            tb.innerHTML = res.data.map(u => `
+                <tr>
+                    <td><strong>${u.first_name} ${u.last_name}</strong></td>
+                    <td class="text-muted">${u.username}</td>
+                    <td><span class="badge ${badgeClasses[u.role_name] || 'bg-stage-1'}">${u.role_display}</span></td>
+                    <td>${u.stage_name ? `<span class="badge" style="background:${u.stage_color}">${u.stage_name}</span>` : '-'}</td>
+                    <td style="color:var(--secondary-color); font-weight:700">${u.tayo_points || 0}</td>
+                    <td>
+                        <span class="badge ${u.is_active ? 'status-حاضر' : 'status-غائب'}">
+                            ${u.is_active ? 'نشط' : 'موقوف'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline" onclick="editUser(${u.id})">✏️</button>
+                        <button class="btn btn-sm btn-outline" onclick="deleteUser(${u.id})" ${u.role_name === 'admin' ? 'disabled' : ''}>🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load stages
+        async function loadStages() {
+            const stages = [
+                {id:1, name:'مرحلة KG', color:'#8B5CF6', desc:'رياض الأطفال'},
+                {id:2, name:'أولى وثانية ابتدائي', color:'#3B82F6', desc:'ابتدائي صغار'},
+                {id:3, name:'تالتة ورابعة ابتدائي', color:'#10B981', desc:'ابتدائي وسط'},
+                {id:4, name:'خامسة وسادسة ابتدائي', color:'#F59E0B', desc:'ابتدائي كبار'},
+                {id:5, name:'إعدادي', color:'#EF4444', desc:'مرحلة الإعدادية'},
+                {id:6, name:'ثانوي', color:'#EC4899', desc:'المرحلة الثانوية'}
+            ];
+
+            // Get deacon count per stage
+            const usersRes = await apiFetch('admin/users.php?role=deacon');
+            const deacons = usersRes?.data || [];
+            
+            const tb = document.getElementById('stagesTableBody');
+            tb.innerHTML = stages.map(s => `
+                <tr>
+                    <td><span class="badge" style="background:${s.color}">${s.name}</span></td>
+                    <td>${s.color}</td>
+                    <td>${s.desc}</td>
+                    <td>${deacons.filter(d => d.stage_id === s.id).length}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Load stages dropdown
+        async function loadStagesDropdown() {
+            const stages = [
+                {id:1, name:'مرحلة KG'},
+                {id:2, name:'أولى وثانية ابتدائي'},
+                {id:3, name:'تالتة ورابعة ابتدائي'},
+                {id:4, name:'خامسة وسادسة ابتدائي'},
+                {id:5, name:'إعدادي'},
+                {id:6, name:'ثانوي'}
+            ];
+            
+            const select = document.getElementById('newStage');
+            select.innerHTML = '<option value="">بدون مرحلة</option>' + 
+                stages.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        // Load recent orders for store tab
+        async function loadRecentOrders() {
+            const res = await apiFetch('admin/store/orders.php?limit=5');
+            if (!res?.data) return;
+
+            const tb = document.getElementById('recentOrdersBody');
+            tb.innerHTML = res.data.map(o => `
+                <tr>
+                    <td><strong>#${o.id}</strong></td>
+                    <td>${o.deacon_name}</td>
+                    <td>${o.product_name}</td>
+                    <td>
+                        ${o.payment_method === 'points' ? '👑 نقاط' : 
+                          o.payment_method === 'cash' ? '💵 كاش' : '🔄 مختلط'}
+                    </td>
+                    <td>
+                        ${o.points_used ? `${o.points_used} نقطة ` : ''}
+                        ${o.cash_paid ? `${o.cash_paid} جنيه` : ''}
+                    </td>
+                    <td>
+                        <span class="status-badge status-${o.status}">
+                            ${o.status === 'pending' ? 'معلق' :
+                              o.status === 'approved' ? 'موافق' :
+                              o.status === 'rejected' ? 'مرفوض' : 'تم التسليم'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn approve" onclick="quickApproveOrder(${o.id})">✓</button>
+                        <button class="action-btn reject" onclick="quickRejectOrder(${o.id})">✗</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Load top products
+            const topRes = await apiFetch('admin/store/top_products.php?limit=4');
+            if (topRes?.data) {
+                const grid = document.getElementById('topProductsGrid');
+                grid.innerHTML = topRes.data.map(p => `
+                    <div style="background:var(--bg-main); padding:1rem; border-radius:var(--border-radius-sm); text-align:center">
+                        <div style="font-size:2rem; margin-bottom:0.5rem">${p.image_url ? '🖼️' : '🎁'}</div>
+                        <h4 style="color:var(--primary-color); margin-bottom:0.25rem">${p.name}</h4>
+                        <div style="color:var(--secondary-color); font-weight:700">${p.sold_count} مباع</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Quick order actions
+        async function quickApproveOrder(orderId) {
+            if (!confirm('هل أنت متأكد من الموافقة على الطلب؟')) return;
+            await apiFetch('admin/store/update_order.php', 'POST', {
+                order_id: orderId,
+                status: 'approved'
+            });
+            showToast('تمت الموافقة على الطلب', 'success');
+            loadRecentOrders();
+            loadAdminStats();
+        }
+
+        async function quickRejectOrder(orderId) {
+            const reason = prompt('سبب الرفض (اختياري):');
+            await apiFetch('admin/store/update_order.php', 'POST', {
+                order_id: orderId,
+                status: 'rejected',
+                admin_notes: reason
+            });
+            showToast('تم رفض الطلب', 'info');
+            loadRecentOrders();
+        }
+
+        // User management
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.add('active');
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('active');
+            document.getElementById('addUserForm').reset();
+        }
+
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userData = {
+                full_name: document.getElementById('newFullName').value,
+                username: document.getElementById('newUsername').value,
+                password: document.getElementById('newPassword').value,
+                role: document.getElementById('newRole').value,
+                stage_id: document.getElementById('newStage').value || null
+            };
+
+            const res = await apiFetch('admin/users.php', 'POST', userData);
+            if (res?.success) {
+                showToast('تم إضافة المستخدم بنجاح', 'success');
+                closeAddUserModal();
+                loadUsers();
+                loadAdminStats();
+            }
+        });
+
+        async function deleteUser(id) {
+            if (!confirm('هل أنت متأكد من حذف المستخدم نهائياً؟')) return;
+            await apiFetch('admin/users.php', 'DELETE', { id });
+            showToast('تم حذف المستخدم', 'info');
+            loadUsers();
+            loadAdminStats();
+        }
+
+        function editUser(id) {
+            alert('خاصية التعديل قيد التطوير');
+        }
+
+        // System settings
+        async function saveSystemSettings() {
+            const settings = {
+                min_points_purchase: document.getElementById('minPointsPurchase').value,
+                max_points_mixed: document.getElementById('maxPointsMixed').value
+            };
+            
+            await apiFetch('admin/settings.php', 'POST', settings);
+            showToast('تم حفظ الإعدادات', 'success');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.pathname.includes('admin.html')) {
+                // Wait for currentUser from main.js
+                setTimeout(() => {
+                    if (window.currentUser) {
+                        currentUser = window.currentUser;
+                        initAdmin();
+                    }
+                }, 500);
+            }
+        });
+    </script>
+</body>
+
+</html>

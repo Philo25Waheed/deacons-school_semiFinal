@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معرض الطايو - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .store-header {
+            background: var(--primary-gradient);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .points-balance {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            border-radius: 99px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            backdrop-filter: blur(10px);
+        }
+        
+        .points-balance span {
+            color: var(--secondary-color);
+            font-size: 2rem;
+            margin-left: 0.5rem;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .product-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--secondary-color);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--secondary-color);
+            color: #000;
+            padding: 0.25rem 1rem;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            z-index: 2;
+        }
+        
+        .product-image {
+            height: 200px;
+            background: var(--bg-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .product-details {
+            padding: 1.5rem;
+        }
+        
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            min-height: 60px;
+        }
+        
+        .product-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .price-points {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+        
+        .price-points small {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+        
+        .price-cash {
+            color: var(--success-color);
+            font-weight: 700;
+        }
+        
+        .product-stock {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        
+        .low-stock {
+            color: var(--danger-color);
+        }
+        
+        .btn-buy {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-buy:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-gold);
+        }
+        
+        .btn-buy:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-outline-gold {
+            border: 2px solid var(--secondary-color);
+            background: transparent;
+            color: var(--secondary-color);
+        }
+        
+        .categories-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 99px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+        
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlide 0.3s ease;
+        }
+        
+        @keyframes modalSlide {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .order-summary {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin: 1rem 0;
+        }
+        
+        .payment-options {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .payment-option {
+            flex: 1;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .payment-option:hover,
+        .payment-option.selected {
+            border-color: var(--secondary-color);
+            background: rgba(184, 134, 11, 0.05);
+        }
+        
+        .payment-option .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .mixed-payment {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-main);
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .my-orders-btn {
+            background: var(--secondary-gradient);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 99px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar (نفس التصميم القديم) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo_store.html" class="nav-link active">
+                                <span class="nav-icon">🛍️</span>
+                                <span>معرض الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="my_orders.html" class="nav-link">
+                                <span class="nav-icon">📦</span>
+                                <span>طلباتي</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>معرض الطايو</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <button class="my-orders-btn" onclick="window.location.href='my_orders.html'">
+                            <span>📦</span>
+                            <span>طلباتي</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Store Header -->
+                <div class="store-header">
+                    <div>
+                        <h2>مرحباً بك في معرض الطايو</h2>
+                        <p>استبدل نقاطك بمنتجات رائعة</p>
+                    </div>
+                    <div class="points-balance" id="pointsBalance">
+                        <span>0</span> نقطة متاحة
+                    </div>
+                </div>
+
+                <!-- Categories Filter -->
+                <div class="categories-filter" id="categoriesFilter">
+                    <button class="category-btn active" onclick="filterProducts('all')">الكل</button>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="products-grid" id="productsGrid">
+                    <!-- هتتحط هنا dynamically -->
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <div class="spinner" style="margin: 0 auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Buy Modal -->
+    <div class="modal" id="buyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تأكيد الشراء</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- هيتحط هنا dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        let currentUser = null;
+        let products = [];
+        let currentProduct = null;
+        let userPoints = 0;
+
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // Load store data
+        async function loadStore() {
+            try {
+                // جلب بيانات المستخدم (نقاطه)
+                const userRes = await apiFetch('deacon/profile.php');
+                if (userRes?.data) {
+                    currentUser = userRes.data;
+                    userPoints = userRes.data.tayo_points || 0;
+                    document.getElementById('pointsBalance').innerHTML = `<span>${userPoints}</span> نقطة متاحة`;
+                }
+
+                // جلب المنتجات
+                const productsRes = await apiFetch('tayo_store/products.php');
+                if (productsRes?.data) {
+                    products = productsRes.data;
+                    renderProducts(products);
+                    renderCategories(products);
+                }
+            } catch (error) {
+                console.error('Error loading store:', error);
+                showToast('حدث خطأ في تحميل المتجر', 'error');
+            }
+        }
+
+        // عرض المنتجات
+        function renderProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            
+            if (productsToShow.length === 0) {
+                grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; padding:3rem">لا توجد منتجات متاحة حالياً</div>';
+                return;
+            }
+
+            grid.innerHTML = productsToShow.map(product => `
+                <div class="product-card">
+                    ${product.stock <= 5 ? `<div class="product-badge">🔥 آخر ${product.stock} قطع</div>` : ''}
+                    <div class="product-image">
+                        ${product.image_url ? `<img src="${product.image_url}" style="width:100%; height:100%; object-fit:cover;">` : '🎁'}
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-desc">${product.description || 'لا يوجد وصف'}</p>
+                        
+                        <div class="product-price">
+                            <div class="price-points">
+                                ${product.price} <small>نقطة</small>
+                            </div>
+                            ${product.cash_price ? `
+                                <div class="price-cash">
+                                    أو ${product.cash_price} جنيه
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="product-stock ${product.stock <= 3 ? 'low-stock' : ''}">
+                            المخزون: ${product.stock} قطعة
+                        </div>
+
+                        <button class="btn-buy" 
+                                onclick="openBuyModal(${product.id})"
+                                ${product.stock === 0 ? 'disabled' : ''}>
+                            ${product.stock === 0 ? 'نفذ من المخزون' : '🛒 اشتر الآن'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // عرض التصنيفات
+        function renderCategories(products) {
+            const categories = ['all', ...new Set(products.map(p => p.category).filter(Boolean))];
+            const container = document.getElementById('categoriesFilter');
+            
+            container.innerHTML = categories.map(cat => `
+                <button class="category-btn ${cat === 'all' ? 'active' : ''}" 
+                        onclick="filterProducts('${cat}')">
+                    ${cat === 'all' ? 'الكل' : cat}
+                </button>
+            `).join('');
+        }
+
+        // فلترة المنتجات
+        function filterProducts(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (category === 'all') {
+                renderProducts(products);
+            } else {
+                const filtered = products.filter(p => p.category === category);
+                renderProducts(filtered);
+            }
+        }
+
+        // فتح مودال الشراء
+        function openBuyModal(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            
+            const canBuyWithPoints = userPoints >= currentProduct.price;
+            const modalBody = document.getElementById('modalBody');
+            
+            modalBody.innerHTML = `
+                <div style="text-align:center; margin-bottom:1.5rem">
+                    <div style="font-size:3rem; margin-bottom:1rem">${currentProduct.image_url ? '🖼️' : '🎁'}</div>
+                    <h3>${currentProduct.name}</h3>
+                    <p class="text-muted">${currentProduct.description || ''}</p>
+                </div>
+
+                <div class="order-summary">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem">
+                        <span>سعر المنتج:</span>
+                        <span style="font-weight:700; color:var(--secondary-color)">${currentProduct.price} نقطة</span>
+                    </div>
+                    ${currentProduct.cash_price ? `
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem">
+                            <span>السعر النقدي:</span>
+                            <span style="font-weight:700; color:var(--success-color)">${currentProduct.cash_price} جنيه</span>
+                        </div>
+                    ` : ''}
+                    <div style="display:flex; justify-content:space-between; padding-top:0.5rem; border-top:1px solid var(--border-color)">
+                        <span>رصيدك الحالي:</span>
+                        <span style="font-weight:700; color:${userPoints >= currentProduct.price ? 'var(--success-color)' : 'var(--danger-color)'}">
+                            ${userPoints} نقطة
+                        </span>
+                    </div>
+                </div>
+
+                <div style="margin:1.5rem 0">
+                    <label style="font-weight:700; margin-bottom:0.5rem; display:block">طريقة الدفع</label>
+                    <div class="payment-options">
+                        <div class="payment-option selected" onclick="selectPayment('points')" id="paymentPoints">
+                            <div class="icon">👑</div>
+                            <div>نقاط الطايو</div>
+                            ${!canBuyWithPoints ? '<div style="color:var(--danger-color); font-size:0.8rem">(غير كافي)</div>' : ''}
+                        </div>
+                        ${currentProduct.cash_price ? `
+                            <div class="payment-option" onclick="selectPayment('cash')" id="paymentCash">
+                                <div class="icon">💵</div>
+                                <div>كاش</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div id="mixedPaymentSection" style="display:none" class="mixed-payment">
+                    <div style="margin-bottom:1rem">
+                        <label>المبلغ المدفوع نقداً (جنيه)</label>
+                        <input type="number" id="cashAmount" class="form-control" min="0" max="${currentProduct.cash_price || 0}" step="1">
+                    </div>
+                    <div>
+                        <label>نقاط الطايو المتبقية</label>
+                        <input type="number" id="pointsAmount" class="form-control" readonly>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:1rem; margin-top:2rem">
+                    <button class="btn btn-primary" style="flex:2" onclick="confirmOrder()" 
+                            ${!canBuyWithPoints && !currentProduct.cash_price ? 'disabled' : ''}>
+                        تأكيد الشراء
+                    </button>
+                    <button class="btn btn-outline" style="flex:1" onclick="closeModal()">إلغاء</button>
+                </div>
+            `;
+
+            document.getElementById('buyModal').classList.add('active');
+        }
+
+        // اختيار طريقة الدفع
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById(`payment${method.charAt(0).toUpperCase() + method.slice(1)}`).classList.add('selected');
+            
+            const mixedSection = document.getElementById('mixedPaymentSection');
+            if (method === 'mixed') {
+                mixedSection.style.display = 'block';
+            } else {
+                mixedSection.style.display = 'none';
+            }
+        }
+
+        // تأكيد الطلب
+        async function confirmOrder() {
+            const selectedPayment = document.querySelector('.payment-option.selected')?.innerText.includes('نقاط') ? 'points' : 'cash';
+            
+            const orderData = {
+                product_id: currentProduct.id,
+                payment_method: selectedPayment,
+                points_used: selectedPayment === 'points' ? currentProduct.price : 0,
+                cash_paid: selectedPayment === 'cash' ? currentProduct.cash_price : 0
+            };
+
+            const res = await apiFetch('tayo_store/order.php', 'POST', orderData);
+            if (res?.success) {
+                showToast('تم تقديم الطلب بنجاح! في انتظار موافقة الإدارة', 'success');
+                closeModal();
+                loadStore(); // إعادة تحميل الرصيد
+            }
+        }
+
+        // إغلاق المودال
+        function closeModal() {
+            document.getElementById('buyModal').classList.remove('active');
+        }
+
+        // بدء التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.pathname.includes('tayo_store.html')) {
+                loadStore();
+            }
+        });
+    </script>
+</body>
+
+</html>

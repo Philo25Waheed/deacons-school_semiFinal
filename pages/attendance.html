@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل الحضور - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="materials.html" class="nav-link">
+                                <span class="nav-icon">📚</span>
+                                <span>المواد الدراسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="exam.html" class="nav-link">
+                                <span class="nav-icon">📝</span>
+                                <span>الامتحانات</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="attendance.html" class="nav-link">
+                                <span class="nav-icon">📅</span>
+                                <span>سجل الحضور</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo.html" class="nav-link">
+                                <span class="nav-icon tayo-crown">👑</span>
+                                <span>نقاط الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item admin-only" data-roles="admin">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>سجل الحضور والمواظبة</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="attendanceContent">
+                <div style="text-align:center;padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Templates -->
+    <template id="deaconTpl">
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>ملخص الحضور</h3>
+                <div style="display:flex;justify-content:space-around;margin-top:2rem">
+                    <div style="text-align:center">
+                        <div id="dTotal" style="font-size:2rem;font-weight:bold;color:var(--text-main)">0</div><span
+                            class="text-muted">الإجمالي</span>
+                    </div>
+                    <div style="text-align:center">
+                        <div id="dPresent" style="font-size:2rem;font-weight:bold;color:var(--success-color)">0</div>
+                        <span class="text-muted">حضور</span>
+                    </div>
+                    <div style="text-align:center">
+                        <div id="dAbsent" style="font-size:2rem;font-weight:bold;color:var(--danger-color)">0</div><span
+                            class="text-muted">غياب</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>سجلي للـ 30 يوم السابقة</h3>
+                <ul class="tayo-rank-list" id="dHistory" style="margin-top:1rem; max-height:300px; overflow-y:auto">
+                </ul>
+            </div>
+        </div>
+    </template>
+
+    <template id="servantTpl">
+        <div class="card" style="margin-bottom:2rem">
+            <form id="attendanceFilterForm" style="display:flex;gap:1rem;align-items:end">
+                <div class="form-group" style="margin:0">
+                    <label>التاريخ</label>
+                    <input type="date" id="attDate" class="form-control" required>
+                </div>
+                <div class="form-group" style="margin:0;flex:1">
+                    <label>المرحلة</label>
+                    <select id="attStage" class="form-control" required></select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="height:45px">عرض الكشف</button>
+            </form>
+        </div>
+
+        <div class="card" id="attendanceListWrapper" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                <h3>كشف الحضور</h3>
+                <button class="btn btn-primary" onclick="saveBulkAttendance()">حفظ الكشف</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>الشماس</th>
+                        <th>الحالة</th>
+                        <th>ملاحظات/عذر</th>
+                    </tr>
+                </thead>
+                <tbody id="attTableBody"></tbody>
+            </table>
+        </div>
+    </template>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        async function initAttendance() {
+            const container = document.getElementById('attendanceContent');
+            if (currentUser.role === 'deacon') {
+                container.innerHTML = document.getElementById('deaconTpl').innerHTML;
+                const res = await apiFetch('deacon/attendance.php');
+                if (!res) return;
+
+                document.getElementById('dTotal').textContent = res.data.summary.total;
+                document.getElementById('dPresent').textContent = res.data.summary.present;
+                document.getElementById('dAbsent').textContent = res.data.summary.absent;
+
+                const ul = document.getElementById('dHistory');
+                if (res.data.records.length === 0) {
+                    ul.innerHTML = '<li class="text-muted">لا يوجد سجلات حضور.</li>';
+                } else {
+                    ul.innerHTML = res.data.records.map(r => `
+                        <li class="rank-item" style="border-right: 4px solid var(--${r.status === 'حاضر' ? 'success' : r.status === 'غائب' ? 'danger' : 'warning'}-color)">
+                            <div class="rank-details">
+                                <strong style="color:var(--text-main)">${r.attendance_date}</strong>
+                            </div>
+                            <div class="rank-score">
+                                <span class="badge status-${r.status}">${r.status}</span>
+                            </div>
+                        </li>
+                    `).join('');
+                }
+            } else if (currentUser.role === 'servant' || currentUser.role === 'admin') {
+                container.innerHTML = document.getElementById('servantTpl').innerHTML;
+                document.getElementById('attDate').valueAsDate = new Date();
+
+                // Populate stages
+                const stageSelect = document.getElementById('attStage');
+                currentUser.stages.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id || s.stage_id;
+                    opt.textContent = s.stage_name || `المرحلة ${s.id}`;
+                    stageSelect.appendChild(opt);
+                });
+
+                document.getElementById('attendanceFilterForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await loadAttendanceGrid();
+                });
+            }
+        }
+
+        let currentAttendanceData = [];
+
+        async function loadAttendanceGrid() {
+            const date = document.getElementById('attDate').value;
+            const stage = document.getElementById('attStage').value;
+            const res = await apiFetch(`servant/attendance.php?date=${date}&stage_id=${stage}`);
+            if (!res) return;
+
+            document.getElementById('attendanceListWrapper').style.display = 'block';
+            currentAttendanceData = res.data.deacons;
+
+            const tbody = document.getElementById('attTableBody');
+            tbody.innerHTML = currentAttendanceData.map(d => `
+                <tr data-did="${d.deacon_id}">
+                    <td><strong>${d.name}</strong></td>
+                    <td>
+                        <select class="form-control att-status">
+                            <option value="">-- لم يسجل --</option>
+                            <option value="حاضر" ${d.status === 'حاضر' ? 'selected' : ''}>حاضر</option>
+                            <option value="غائب" ${d.status === 'غائب' ? 'selected' : ''}>غائب</option>
+                            <option value="متأخر" ${d.status === 'متأخر' ? 'selected' : ''}>متأخر</option>
+                            <option value="معذور" ${d.status === 'معذور' ? 'selected' : ''}>معذور</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control att-reason" value="${d.reason || ''}" placeholder="عذر الغياب...">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveBulkAttendance() {
+            const date = document.getElementById('attDate').value;
+            const stage = document.getElementById('attStage').value;
+            const records = [];
+
+            document.querySelectorAll('#attTableBody tr').forEach(tr => {
+                const did = tr.dataset.did;
+                const st = tr.querySelector('.att-status').value;
+                const re = tr.querySelector('.att-reason').value;
+                if (st) records.push({ deacon_id: did, status: st, reason: re });
+            });
+
+            if (records.length === 0) {
+                showToast('لم يتم تعديل أي حالة', 'info');
+                return;
+            }
+
+            const res = await apiFetch('servant/attendance.php', 'POST', { date, stage_id: stage, records });
+            if (res) {
+                showToast('تم حفظ الكشف بنجاح', 'success');
+            }
+        }
+    </script>
+</body>
+
+</html>

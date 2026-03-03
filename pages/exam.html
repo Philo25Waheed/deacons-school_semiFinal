@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحانات - مدرسة الشمامسة</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-cross">✝</span>
+                    <span>مدرسة الشمامسة</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar user-avatar-dom">A</div>
+                    <div class="user-details">
+                        <h3 class="user-name">جاري التحميل...</h3>
+                        <p class="user-role text-muted">...</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <span class="nav-icon">📊</span>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="materials.html" class="nav-link">
+                                <span class="nav-icon">📚</span>
+                                <span>المواد الدراسية</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="exam.html" class="nav-link">
+                                <span class="nav-icon">📝</span>
+                                <span>الامتحانات</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="attendance.html" class="nav-link">
+                                <span class="nav-icon">📅</span>
+                                <span>سجل الحضور</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tayo.html" class="nav-link">
+                                <span class="nav-icon tayo-crown">👑</span>
+                                <span>نقاط الطايو</span>
+                            </a>
+                        </li>
+                        <li class="nav-item admin-only" data-roles="admin">
+                            <a href="admin.html" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>لوحة الإدارة</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="margin-top:2rem">
+                            <a href="#" class="nav-link" id="logoutBtn" style="color:var(--danger-color)">
+                                <span class="nav-icon">🚪</span>
+                                <span>تسجيل خروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1>الامتحانات والاختبارات</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="nav-right-user">
+                        <span class="user-name">...</span>
+                        <div class="user-avatar-dom" style="width:36px;height:36px;font-size:1rem;border-radius:10px">A
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="examContent">
+                <div style="text-align:center;padding:3rem">
+                    <div class="spinner" style="margin:0 auto"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Exam UI Templates for JS -->
+    <template id="deaconExamTemplate">
+        <div class="card" style="margin-bottom:2rem">
+            <h3>امتحانات متاحة</h3>
+            <div id="openExamsList" class="dashboard-grid" style="margin-top:1rem"></div>
+        </div>
+        <div id="examTakingArea" style="display:none"></div>
+    </template>
+
+    <template id="servantExamTemplate">
+        <div style="display:flex;gap:1rem;margin-bottom:2rem">
+            <button class="btn btn-primary" onclick="showCreateExamForm()">+ إنشاء امتحان جديد</button>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom:1rem">الامتحانات السابقة والحالية</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>العنوان</th>
+                        <th>المرحلة</th>
+                        <th>الأسئلة</th>
+                        <th>المدة</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="examsTableBody"></tbody>
+            </table>
+        </div>
+    </template>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="../js/main.js"></script>
+
+    <!-- Inline Page Logic for Exams -->
+    <script>
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // Exam logic is massive, keep it in page or extend main.js
+        async function initExam() {
+            const container = document.getElementById('examContent');
+            if (currentUser.role === 'deacon') {
+                container.innerHTML = document.getElementById('deaconExamTemplate').innerHTML;
+                loadDeaconExams();
+            } else if (currentUser.role === 'servant' || currentUser.role === 'admin') {
+                container.innerHTML = document.getElementById('servantExamTemplate').innerHTML;
+                loadServantExams();
+            }
+        }
+
+        async function loadDeaconExams() {
+            const res = await apiFetch('deacon/exams.php?action=list');
+            if (!res) return;
+            const list = document.getElementById('openExamsList');
+            if (res.data.length === 0) {
+                list.innerHTML = '<p class="text-muted">لا يوجد امتحانات متاحة لك حالياً.</p>';
+                return;
+            }
+            list.innerHTML = res.data.map(e => `
+                <div class="card" style="border-right: 4px solid var(--info-color)">
+                    <h4 style="margin-bottom:0.5rem;color:var(--primary-color)">${e.title}</h4>
+                    <p class="text-muted" style="font-size:0.9rem;margin-bottom:1rem">
+                        عدد الأسئلة: ${e.q_count} | المدة: ${e.duration_minutes} دقيقة | الدرجة: ${e.total_marks}
+                    </p>
+                    <button class="btn btn-primary" onclick="startExam(${e.id})">بدء الامتحان الآن</button>
+                </div>
+            `).join('');
+        }
+
+        let examInterval = null;
+        async function startExam(examId) {
+            const res = await apiFetch(`deacon/exams.php?action=take&exam_id=${examId}`);
+            if (!res) return;
+            const e = res.data.exam;
+            const q = res.data.questions;
+
+            document.getElementById('openExamsList').parentElement.style.display = 'none';
+            const area = document.getElementById('examTakingArea');
+            area.style.display = 'block';
+
+            area.innerHTML = `
+                <div class="exam-header">
+                    <div>
+                        <h2>${e.title}</h2>
+                        <p class="text-muted">${e.description || 'امتحان تحديد مستوى'}</p>
+                    </div>
+                    <div class="exam-timer" id="timer">--:--</div>
+                </div>
+                <form id="examForm">
+                    ${q.map((question, i) => `
+                        <div class="question-card" data-qid="${question.id}">
+                            <h4 style="margin-bottom:1rem;color:var(--primary-color)">السؤال ${i + 1} (${question.marks} درجات)</h4>
+                            <p style="font-size:1.1rem;font-weight:600;margin-bottom:1.5rem">${question.question_text}</p>
+                            ${question.options ? Object.entries(question.options).map(([k, v]) => `
+                                <label class="option-item">
+                                    <input type="radio" name="q_${question.id}" value="${k}" required style="margin-left:0.5rem">
+                                    ${k} - ${v}
+                                </label>
+                            `).join('') : `
+                                <input type="text" class="form-control" name="q_${question.id}" required placeholder="اكتب إجابتك هنا...">
+                            `}
+                        </div>
+                    `).join('')}
+                    <button type="submit" class="btn btn-primary" style="font-size:1.2rem;padding:0.75rem 2rem;margin-bottom:3rem">تسليم الامتحان النهائي</button>
+                </form>
+            `;
+
+            // Setup timer
+            let timeLeft = e.duration_minutes * 60;
+            const tEl = document.getElementById('timer');
+            examInterval = setInterval(() => {
+                const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const s = (timeLeft % 60).toString().padStart(2, '0');
+                tEl.textContent = `${m}:${s}`;
+                if (timeLeft <= 0) { clearInterval(examInterval); submitExam(examId); }
+                timeLeft--;
+            }, 1000);
+
+            document.getElementById('examForm').addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                submitExam(examId);
+            });
+
+            // Highlight selected option styling
+            document.querySelectorAll('input[type="radio"]').forEach(r => {
+                r.addEventListener('change', function () {
+                    const name = this.name;
+                    document.querySelectorAll(`input[name="${name}"]`).forEach(inp => inp.parentElement.classList.remove('selected'));
+                    if (this.checked) this.parentElement.classList.add('selected');
+                });
+            });
+        }
+
+        async function submitExam(examId) {
+            if (examInterval) clearInterval(examInterval);
+            const form = document.getElementById('examForm');
+            const data = new FormData(form);
+            const answers = {};
+            for (let [k, v] of data.entries()) {
+                if (k.startsWith('q_')) answers[k.split('_')[1]] = v;
+            }
+            const res = await apiFetch('deacon/exams.php', 'POST', { exam_id: examId, answers });
+            if (res) {
+                document.getElementById('examTakingArea').innerHTML = `
+                    <div class="card" style="text-align:center;padding:3rem">
+                        <div class="tayo-crown" style="font-size:4rem;margin-bottom:1rem">🎉</div>
+                        <h2 style="color:var(--success-color);margin-bottom:1rem">تم تسليم الامتحان بنجاح</h2>
+                        <h1 style="font-size:3rem;color:var(--primary-color)">${res.data.score} / ${res.data.total_marks}</h1>
+                        <p style="font-size:1.5rem;color:var(--text-muted);margin-bottom:2rem">${res.data.percentage}% - ${res.data.status}</p>
+                        <button class="btn btn-primary" onclick="location.reload()">العودة لقائمة الامتحانات</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Servant / Admin
+        async function loadServantExams() {
+            const ep = currentUser.role === 'servant' ? 'servant/exams.php' : 'admin/exams.php';
+            const res = await apiFetch(ep + '?action=list');
+            if (!res) return;
+            const tb = document.getElementById('examsTableBody');
+            tb.innerHTML = res.data.map(e => `
+                <tr>
+                    <td><strong>${e.title}</strong></td>
+                    <td><span class="badge bg-stage-3">${e.stage_name}</span></td>
+                    <td>${e.q_count} أسئلة</td>
+                    <td>${e.duration_minutes} دقيقة</td>
+                    <td>
+                        <span class="badge ${e.is_open ? 'status-حاضر' : 'status-غائب'}">${e.is_open ? 'مفتوح' : 'مغلق'}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline" onclick="toggleExam(${e.id})">${e.is_open ? 'إغلاق' : 'فتح'}</button>
+                        <button class="btn btn-sm btn-primary" onclick="viewResults(${e.id})">النتائج (${e.r_count})</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function toggleExam(eid) {
+            const ep = currentUser.role === 'servant' ? 'servant/exams.php' : 'admin/exams.php';
+            await apiFetch(ep, 'POST', { action: 'toggle', exam_id: eid });
+            loadServantExams();
+        }
+
+        function showCreateExamForm() {
+            // Placeholder: minimal alert to mock the creation wrapper (full logic would need large modal)
+            alert('خاصية إضافة امتحان جديد ستفتح كمودال في النسخة الكاملة.');
+        }
+
+        function viewResults(eid) {
+            alert('سيتم عرض نتائج الامتحان ID: ' + eid);
+        }
+    </script>
+</body>
+
+</html>
